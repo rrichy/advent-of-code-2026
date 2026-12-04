@@ -11,7 +11,7 @@ func Part1(input string) int {
 	}(time.Now())
 
 	m := make(map[rune]int)
-	for i, r := range []rune("roygbv") {
+	for i, r := range "roygbv" {
 		m[r] = i
 	}
 

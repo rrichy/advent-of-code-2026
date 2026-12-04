@@ -11,7 +11,7 @@ func Part2(input string) int {
 	}(time.Now())
 
 	m := make(map[rune]int)
-	for i, r := range []rune("roygbv") {
+	for i, r := range "roygbv" {
 		m[r] = i
 	}
 
@@ -22,38 +22,16 @@ func Part2(input string) int {
 
 	distance := 0
 	origin := 'r'
-
-	if counter['r'] > 0 {
-		distance += counter['r'] * 6
-	}
-
-	if counter['v'] > 0 {
-		distance += (len(m) + m['v'] - m[origin]) % len(m)
-		distance += (counter['v'] - 1) * 6
-		origin = 'v'
-	}
-
-	if counter['b'] > 0 {
-		distance += (len(m) + m['b'] - m[origin]) % len(m)
-		distance += (counter['b'] - 1) * 6
-		origin = 'b'
-	}
-
-	if counter['g'] > 0 {
-		distance += (len(m) + m['g'] - m[origin]) % len(m)
-		distance += (counter['g'] - 1) * 6
-		origin = 'g'
-	}
-
-	if counter['y'] > 0 {
-		distance += (len(m) + m['y'] - m[origin]) % len(m)
-		distance += (counter['y'] - 1) * 6
-		origin = 'y'
-	}
-
-	if counter['o'] > 0 {
-		distance += (len(m) + m['o'] - m[origin]) % len(m)
-		distance += (counter['o'] - 1) * 6
+	for _, ch := range "rvbgyo" {
+		if counter[ch] > 0 {
+			if ch == origin {
+				distance += len(m)
+			} else {
+				distance += (len(m) + m[ch] - m[origin]) % len(m)
+			}
+			distance += (counter[ch] - 1) * 6
+			origin = ch
+		}
 	}
 
 	return distance
