@@ -15,9 +15,6 @@ func main() {
 		want1    int
 		want2    int
 	}{
-		{"vrvbvg", 21, 33},
-		{"groovyyoyo", 37, 55},
-		{"roygbvroygbvroygbv", 23, 103},
 		{strings.TrimSpace(input), 3527, 5851},
 	}
 

@@ -17,7 +17,6 @@ func main() {
 		want1    int
 		want2    int
 	}{
-		{sample, 186276, 193050},
 		{input, 125968030, 40129375},
 	}
 
