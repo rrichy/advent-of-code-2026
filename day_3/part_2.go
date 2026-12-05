@@ -23,14 +23,11 @@ func Part2(input string) int {
 	height := len(rows)
 	width := len(rows[0])
 
-	// largest possible side, s
-	largestSide := max(height, width) - 1
-
 	squares := 0
 	for sY, row := range rows {
 		for sX, ch := range row {
 			if ch == '#' {
-				for s := largestSide; s > 0; s-- {
+				for s := max(width-sX, height-sY) - 1; s > 0; s-- {
 					// top-right x and y
 					x, y := sX+s, sY
 					for x > sX {
