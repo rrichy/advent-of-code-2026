@@ -14,7 +14,7 @@ func main() {
 		want1    int
 		want2    int
 	}{
-		{input, 8112, 0},
+		{input, 8112, 1668},
 	}
 
 	log.Println("========== Part 1 Tests ==========")
