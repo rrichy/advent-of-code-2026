@@ -15,7 +15,7 @@ type Button struct {
 	op string
 }
 
-func (b *Button) operate(value int) int {
+func (b *Button) push(value int) int {
 	switch b.op {
 	case "*":
 		return value * b.a
@@ -71,11 +71,11 @@ func Part1(input string) int {
 	// The number of combinations for pressing 3 buttons is len(buttons)^3
 	distinct := make(map[int]bool, 0)
 	for _, btn := range buttons {
-		value := btn.operate(0)
+		value := btn.push(0)
 		for _, btn := range buttons {
-			value := btn.operate(value)
+			value := btn.push(value)
 			for _, btn := range buttons {
-				value := btn.operate(value)
+				value := btn.push(value)
 				distinct[value] = true
 			}
 		}

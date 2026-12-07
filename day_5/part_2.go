@@ -11,7 +11,7 @@ import (
 func operate2(buttons []Button, value int) []int {
 	values := make([]int, 0)
 	for _, btn := range buttons {
-		value := btn.operate(value)
+		value := btn.push(value)
 		if value <= 9999 {
 			values = append(values, value)
 		}
