@@ -11,7 +11,7 @@ const MAIN_FILE_TEMPLATE = `package main
 import (
 	_ "embed"
 	"log"
-	strings
+	"strings"
 )
 
 //go:embed input
