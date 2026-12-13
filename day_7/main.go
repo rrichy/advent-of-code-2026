@@ -27,7 +27,7 @@ func main() {
 		// 	"10185,13797",
 		// 	"0,0",
 		// },
-		{input, "19621,15815", "18190,0"},
+		{input, "19621,15815", "18190,16368"},
 	}
 
 	log.Println("========== Part 1 Tests ==========")
@@ -42,10 +42,10 @@ func main() {
 	log.Println("========== Part 2 Tests ==========")
 	for _, test := range tests {
 		got := Part2(strings.TrimSpace(test.fileName))
-		// if got != test.want2 {
-		// 	log.Fatalf("Failed Test:\n%s\n\tGot %s, Want %s\n", test.fileName, got, test.want2)
-		// 	continue
-		// }
+		if got != test.want2 {
+			log.Fatalf("Failed Test:\n%s\n\tGot %s, Want %s\n", test.fileName, got, test.want2)
+			continue
+		}
 		log.Printf("Got: %s\n", got)
 	}
 }
