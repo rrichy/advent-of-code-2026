@@ -18,9 +18,9 @@ func main() {
 		{
 			"Seed: abcde\n" +
 				"Password start: 60\n" +
-				"Password length: 8", "dceacbed", "",
+				"Password length: 8", "dceacbed", "edebcaac",
 		},
-		{input, "", ""},
+		{input, "vvbgdvckbqrdkvcq", "cqrkdgbvdgbvcqqb"},
 	}
 
 	log.Println("========== Part 1 Tests ==========")
