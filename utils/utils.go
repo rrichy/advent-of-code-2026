@@ -15,6 +15,10 @@ func MustAtoi(s string) int {
 	return i
 }
 
+func MustAtof(s string) float32 {
+	return float32(MustAtoi(s))
+}
+
 // SliceGet safe access to slice items
 func SliceGet[T any](slice []T, index int) T {
 	var ret T

@@ -11,6 +11,7 @@ const MAIN_FILE_TEMPLATE = `package main
 import (
 	_ "embed"
 	"log"
+	strings
 )
 
 //go:embed input
@@ -22,11 +23,12 @@ func main() {
 		want1    int
 		want2    int
 	}{
+		{input, 0, 0},
 	}
 
 	log.Println("========== Part 1 Tests ==========")
 	for _, test := range tests {
-		got := Part1(test.fileName)
+		got := Part1(strings.TrimSpace(test.fileName))
 		if got != test.want1 {
 			log.Fatalf("Failed Test:\n%s\n\tGot %d, Want %d\n", test.fileName, got, test.want1)
 		}
@@ -35,7 +37,7 @@ func main() {
 
 	log.Println("========== Part 2 Tests ==========")
 	for _, test := range tests {
-		got := Part2(test.fileName)
+		got := Part2(strings.TrimSpace(test.fileName))
 		if got != test.want2 {
 			log.Fatalf("Failed Test:\n%s\n\tGot %d, Want %d\n", test.fileName, got, test.want2)
 			continue
