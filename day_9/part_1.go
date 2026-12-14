@@ -12,6 +12,37 @@ func Part1(input string) int {
 		log.Println("time", time.Since(t))
 	}(time.Now())
 
+	var board [][]rune
+
+	for line := range strings.SplitSeq(input, "\n") {
+		board = append(board, []rune(line))
+	}
+
+	for fillDeduced(board) {
+	}
+
+	return getPrintTime(board)
+}
+
+func fillDeduced(board [][]rune) bool {
+	modified := false
+	for y, row := range board {
+		for x, ch := range row {
+			if ch == '.' {
+				possibilities := getPossibleTiles(board, x, y)
+				if len(possibilities) != 1 {
+					continue
+				}
+
+				board[y][x] = possibilities[0]
+				modified = true
+			}
+		}
+	}
+	return modified
+}
+
+func getPrintTime(board [][]rune) int {
 	base := map[rune]int{
 		'|': 2,
 		'-': 3,
@@ -19,34 +50,6 @@ func Part1(input string) int {
 		'7': 7,
 		'L': 11,
 		'J': 13,
-	}
-
-	var board [][]rune
-
-	for line := range strings.SplitSeq(input, "\n") {
-		board = append(board, []rune(line))
-	}
-
-	// fill(board, 0, 0)
-
-	for {
-		changed := false
-		for y, row := range board {
-			for x, ch := range row {
-				if ch == '.' {
-					possibilities := getPossibleTiles(board, x, y)
-					if len(possibilities) != 1 {
-						continue
-					}
-
-					board[y][x] = possibilities[0]
-					changed = true
-				}
-			}
-		}
-		if !changed {
-			break
-		}
 	}
 
 	time := 0
@@ -58,47 +61,6 @@ func Part1(input string) int {
 	}
 
 	return time
-}
-
-func fill(board [][]rune, x, y int) bool {
-	if y >= len(board) {
-		return true
-	}
-
-	x1 := (x + 1) % len(board[0])
-	y1 := y
-	if x1 == 0 {
-		y1++
-	}
-
-	ch := board[y][x]
-	if ch != '.' {
-		return fill(board, x1, y1)
-	}
-
-	possibles := getPossibleTiles(board, x, y)
-
-	// fmt.Printf("board[%d][%d] [%s]\n", y, x, string(possibles))
-	if len(possibles) == 0 {
-		return false
-	}
-
-	success := false
-	for _, possible := range possibles {
-		// fmt.Printf("board[%d][%d] = %s\n", y, x, string(possible))
-		board[y][x] = possible
-
-		success = fill(board, x1, y1)
-		if success {
-			return true
-		}
-	}
-
-	if !success {
-		board[y][x] = '.'
-	}
-
-	return success
 }
 
 func safeGet[T any](arr []T, i int, fallback T) T {
