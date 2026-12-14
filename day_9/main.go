@@ -12,17 +12,18 @@ var input string
 //go:embed sample
 var sample string
 
+//go:embed sample1
+var sample1 string
+
 func main() {
 	tests := []struct {
 		fileName string
 		want1    int
 		want2    int
 	}{
-		{sample, 290521, 0},
-		{"F-7\n" +
-			"|#|\n" +
-			"L-J", 50104, 0},
-		{input, 7906715229, 0},
+		{sample, 290521, 662985},
+		{sample1, 1853455, 2663193},
+		{input, 7906715229, 8701865606},
 	}
 
 	log.Println("========== Part 1 Tests ==========")
