@@ -8,6 +8,8 @@ import (
 	"time"
 )
 
+// TODO: Optimize
+
 func Part2(input string) int {
 	defer func(t time.Time) {
 		log.Println("time", time.Since(t))
@@ -88,6 +90,15 @@ func isTile(ch rune) bool {
 	return ch != '.' && ch != '#'
 }
 
+func hasBeenVisited(visited map[int]map[int]bool, board [][]rune, x, y int, adj rune) bool {
+	dir := visited[y][x]
+	if isTile(adj) && !dir {
+		return isLoop(visited, board, x, y)
+	}
+
+	return dir
+}
+
 func isLoop(visited map[int]map[int]bool, board [][]rune, x, y int) bool {
 	if visited[y] == nil {
 		visited[y] = make(map[int]bool, 0)
@@ -105,59 +116,23 @@ func isLoop(visited map[int]map[int]bool, board [][]rune, x, y int) bool {
 	dir1, dir2 := false, false
 	switch ch {
 	case '|':
-		dir1 = visited[y-1][x]
-		if isTile(t) && !dir1 {
-			return isLoop(visited, board, x, y-1)
-		}
-		dir2 = visited[y+1][x]
-		if isTile(b) && !dir2 {
-			return isLoop(visited, board, x, y+1)
-		}
+		dir1, dir2 = hasBeenVisited(visited, board, x, y-1, t),
+			hasBeenVisited(visited, board, x, y+1, b)
 	case '-':
-		dir1 = visited[y][x-1]
-		if isTile(l) && !dir1 {
-			return isLoop(visited, board, x-1, y)
-		}
-		dir2 = visited[y][x+1]
-		if isTile(r) && !dir2 {
-			return isLoop(visited, board, x+1, y)
-		}
+		dir1, dir2 = hasBeenVisited(visited, board, x-1, y, l),
+			hasBeenVisited(visited, board, x+1, y, r)
 	case 'F':
-		dir1 = visited[y][x+1]
-		if isTile(r) && !dir1 {
-			return isLoop(visited, board, x+1, y)
-		}
-		dir2 = visited[y+1][x]
-		if isTile(b) && !dir2 {
-			return isLoop(visited, board, x, y+1)
-		}
+		dir1, dir2 = hasBeenVisited(visited, board, x+1, y, r),
+			hasBeenVisited(visited, board, x, y+1, b)
 	case '7':
-		dir1 = visited[y][x-1]
-		if isTile(l) && !dir1 {
-			return isLoop(visited, board, x-1, y)
-		}
-		dir2 = visited[y+1][x]
-		if isTile(b) && !dir2 {
-			return isLoop(visited, board, x, y+1)
-		}
+		dir1, dir2 = hasBeenVisited(visited, board, x-1, y, l),
+			hasBeenVisited(visited, board, x, y+1, b)
 	case 'L':
-		dir1 = visited[y-1][x]
-		if isTile(t) && !dir1 {
-			return isLoop(visited, board, x, y-1)
-		}
-		dir2 = visited[y][x+1]
-		if isTile(r) && !dir2 {
-			return isLoop(visited, board, x+1, y)
-		}
+		dir1, dir2 = hasBeenVisited(visited, board, x, y-1, t),
+			hasBeenVisited(visited, board, x+1, y, r)
 	case 'J':
-		dir1 = visited[y-1][x]
-		if isTile(t) && !dir1 {
-			return isLoop(visited, board, x, y-1)
-		}
-		dir2 = visited[y][x-1]
-		if isTile(l) && !dir2 {
-			return isLoop(visited, board, x-1, y)
-		}
+		dir1, dir2 = hasBeenVisited(visited, board, x, y-1, t),
+			hasBeenVisited(visited, board, x-1, y, l)
 	}
 
 	return dir1 && dir2
