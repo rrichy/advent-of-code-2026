@@ -1,15 +1,24 @@
 package main
 
 import (
+	"fmt"
 	"log"
-	"maps"
-	"math"
 	"strings"
 	"time"
 )
 
 type Position struct {
 	x, y int
+}
+
+type Robot = Position
+
+func (p *Position) key() string {
+	return fmt.Sprintf("%d:%d", p.x, p.y)
+}
+
+func (p *Position) add(p2 Position) Position {
+	return Position{p.x + p2.x, p.y + p2.y}
 }
 
 func Part1(input string) int {
@@ -26,7 +35,7 @@ func Part1(input string) int {
 
 		cost := 0
 		for i, robot := range robots {
-			cost += len(traverse(make(map[Position]bool, 0), region, robot, shelters[i])) - 1
+			cost += getHeuristicMap(region, shelters[i])[robot.key()]
 		}
 
 		product *= cost
@@ -59,47 +68,29 @@ func parseInput(input string) ([][][]rune, [][]Position, [][]Position) {
 	return regions, robots, shelters
 }
 
-func canMoveTo(visited map[Position]bool, region [][]rune, pos Position) bool {
-	if visited[pos] || region[pos.y][pos.x] == '#' {
-		return false
-	}
-	return true
-}
-
-// func moveToShelterCost(region [][]rune, robot, shelter Position) int {
-// 	// t, l, r, b := getAdjacent(region, robot.x, robot.y)
-// 	// min(moveCost(, region [][]rune, x int, y int))
-//
-// 	// traverse(make(map[]), region [][]rune, x int, y int)
-// 	return len(traverse(make(map[Position]bool, 0), region, robot.x, robot.y))
-//
-// 	// return 0
-// }
-
-func traverse(visited map[Position]bool, region [][]rune, pos, shelter Position) map[Position]bool {
-	if canMoveTo(visited, region, pos) {
-		visited[pos] = true
-		if region[pos.y][pos.x] == 'S' {
-			return visited
-		}
-	} else {
-		return visited
+func getHeuristicMap(region [][]rune, shelter Position) map[string]int {
+	directions := []Position{
+		{0, -1},
+		{-1, 0},
+		{1, 0},
+		{0, 1},
 	}
 
-	directions := []map[Position]bool{
-		traverse(maps.Clone(visited), region, Position{pos.x, pos.y - 1}, shelter),
-		traverse(maps.Clone(visited), region, Position{pos.x - 1, pos.y}, shelter),
-		traverse(maps.Clone(visited), region, Position{pos.x + 1, pos.y}, shelter),
-		traverse(maps.Clone(visited), region, Position{pos.x, pos.y + 1}, shelter),
-	}
+	heuristicMap := make(map[string]int, 0)
+	queue := make([]Position, 0)
+	queue = append(queue, shelter)
 
-	i, least := 0, math.MaxInt
-	for j, direction := range directions {
-		if count := len(direction); count < least && direction[shelter] {
-			least = count
-			i = j
+	for len(queue) > 0 {
+		origin := queue[0]
+		queue = queue[1:]
+		for _, dir := range directions {
+			position := origin.add(dir)
+			if region[position.y][position.x] != '#' && heuristicMap[position.key()] == 0 {
+				heuristicMap[position.key()] = heuristicMap[origin.key()] + 1
+				queue = append(queue, position)
+			}
 		}
 	}
 
-	return directions[i]
+	return heuristicMap
 }
