@@ -91,6 +91,7 @@ func getHeuristicMap(region [][]rune, shelter Position) map[string]int {
 			}
 		}
 	}
+	heuristicMap[shelter.key()] = 0
 
 	return heuristicMap
 }

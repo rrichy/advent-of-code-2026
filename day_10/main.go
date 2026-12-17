@@ -18,8 +18,8 @@ func main() {
 		want1    int
 		want2    int
 	}{
-		{sample, 48384, 0},
-		{input, 63951003648, 0},
+		{sample, 48384, 11424},
+		{input, 63951003648, 1214024760},
 	}
 
 	log.Println("========== Part 1 Tests ==========")
@@ -31,13 +31,13 @@ func main() {
 		log.Printf("Got: %d\n", got)
 	}
 
-	// log.Println("========== Part 2 Tests ==========")
-	// for _, test := range tests {
-	// 	got := Part2(strings.TrimSpace(test.fileName))
-	// 	if got != test.want2 {
-	// 		log.Fatalf("Failed Test:\n%s\n\tGot %d, Want %d\n", test.fileName, got, test.want2)
-	// 		continue
-	// 	}
-	// 	log.Printf("Got: %d\n", got)
-	// }
+	log.Println("========== Part 2 Tests ==========")
+	for _, test := range tests {
+		got := Part2(strings.TrimSpace(test.fileName))
+		if got != test.want2 {
+			log.Fatalf("Failed Test:\n%s\n\tGot %d, Want %d\n", test.fileName, got, test.want2)
+			continue
+		}
+		log.Printf("Got: %d\n", got)
+	}
 }
