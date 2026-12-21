@@ -110,10 +110,10 @@ func (p Plane) valid(pos Point2D) bool {
 }
 
 type Room struct {
-	label              RoomLabel
-	diagram1, diagram2 Plane
-	openings           [4]Point2D
-	heuristics         [4]map[Point2D]int
+	label          RoomLabel
+	template, grid Plane
+	openings       [4]Point2D
+	heuristics     [4]map[Point2D]int
 }
 
 func (r *Room) move(from, to Direction) int {
