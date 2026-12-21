@@ -19,6 +19,7 @@ func main() {
 		want2    int
 	}{
 		{sample, 19472200, 0},
+		{input, 992837375367356, 0},
 	}
 
 	log.Println("========== Part 1 Tests ==========")
@@ -49,26 +50,7 @@ func (p1 *Point2D) add(p2 Point2D) Point2D {
 	return Point2D{p1.x + p2.x, p1.y + p2.y}
 }
 
-func (p1 *Point2D) minus(p2 Point2D) Point2D {
-	return Point2D{p2.x - p1.x, p2.y - p1.y}
-}
-
-// Basically, where is origin from p1
-func (p1 Point2D) directionFrom(origin Point2D) Direction {
-	switch origin.minus(p1) {
-	case Point2D{0, 1}:
-		return UP
-	case Point2D{1, 0}:
-		return LEFT
-	case Point2D{-1, 0}:
-		return RIGHT
-	default:
-		return DOWN
-	}
-}
-
 type (
-	RoomLabel         rune
 	Plane             [][]rune
 	CardinalDirection Point2D
 	Direction         int
@@ -107,17 +89,6 @@ func (p Plane) get(pos Point2D) rune {
 
 func (p Plane) valid(pos Point2D) bool {
 	return pos.y >= 0 && pos.y < len(p) && pos.x >= 0 && pos.x < len(p[pos.y])
-}
-
-type Room struct {
-	label          RoomLabel
-	template, grid Plane
-	openings       [4]Point2D
-	heuristics     [4]map[Point2D]int
-}
-
-func (r *Room) move(from, to Direction) int {
-	return r.heuristics[from][r.openings[to]]
 }
 
 var DIRECTIONS = []CardinalDirection{

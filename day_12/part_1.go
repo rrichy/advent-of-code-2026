@@ -2,6 +2,7 @@ package main
 
 import (
 	"log"
+	"maps"
 	"strings"
 	"time"
 )
@@ -11,70 +12,36 @@ func Part1(input string) int {
 		log.Println("time", time.Since(t))
 	}(time.Now())
 
-	rooms := make(map[RoomLabel]Room, 0)
-	labels := make([]RoomLabel, 0)
-	roomsGridCosts := make(map[rune]map[Direction]map[Direction]int, 0)
-	var template Plane
+	gridCosts := make(map[rune]map[Direction]map[Direction]int, 0)
+	templates := make(map[rune]Plane, 0)
 	for r := range strings.SplitSeq(input, "\n\n\n") {
 		chunk := strings.Split(r, "\n\n")
 
-		label, t, grid := parseChunk(chunk)
+		label, template, grid := parseChunk(chunk)
 
-		if len(template) == 0 {
-			template = t
-		}
-
-		// Identifying the openings
-		// Get distances from an opening side to another side
-		// L <-> R, L <-> T, L <-> D, T <-> R, T <-> D, R <-> D
-		// t, l, r, d := getOpenings(diagram2)
-		// th := generateHeuristicMap(diagram2, t)
-		// lh := generateHeuristicMap(diagram2, l)
-		// rh := generateHeuristicMap(diagram2, r)
-		// dh := generateHeuristicMap(diagram2, d)
-
-		rooms[label] = Room{
-			label,
-			t,
-			grid,
-			[4]Point2D{},
-			[4]map[Point2D]int{},
-			// [4]Point2D{t, l, r, d},
-			// [4]map[Point2D]int{th, lh, rh, dh},
-		}
-		labels = append(labels, label)
-
-		roomsGridCosts[rune(label)] = getGridCosts(grid)
+		gridCosts[label] = getGridCosts(grid)
+		templates[label] = template
 	}
 
-	var m map[Direction]map[Direction]int
-	recursion := 1
+	templateCosts := make(map[rune]map[Direction]map[Direction]int, 0)
+	for room, template := range templates {
+		templateCosts[room] = getTemplateCosts(gridCosts, template)
+	}
+
+	m := make(map[rune]map[Direction]map[Direction]int, 0)
+	recursion := 8
 	for range recursion {
-		// 	fmt.Println("recur")
-
-		m = getTemplateCosts(roomsGridCosts, template)
-		// for k, room := range rooms {
-		// t, l, r, d := getOpenings(room.grid)
-		// th := generateHeuristicMap(diagram2, t)
-		// lh := generateHeuristicMap(diagram2, l)
-		// rh := generateHeuristicMap(diagram2, r)
-		// dh := generateHeuristicMap(diagram2, d)
-		// }
-
-		// for _, label := range labels {
-		// 	fmt.Println("label", string(label))
-		//
-		// 	distance := djikstra(rooms, template)
-		// 	count += distance
-		// 	fmt.Println(distance)
-		// }
+		for room, template := range templates {
+			m[room] = getTemplateCosts(templateCosts, template)
+		}
+		templateCosts = deepClone(m)
 	}
 
-	return m[LEFT][RIGHT]
+	return m['T'][LEFT][RIGHT]
 }
 
-func parseChunk(chunk []string) (RoomLabel, Plane, Plane) {
-	room := RoomLabel(chunk[0][6])
+func parseChunk(chunk []string) (rune, Plane, Plane) {
+	room := rune(chunk[0][6])
 
 	diagram1 := make([][]rune, 0)
 	for line := range strings.SplitSeq(chunk[1], "\n") {
@@ -145,21 +112,23 @@ func getTemplateCosts(roomsGridCosts map[rune]map[Direction]map[Direction]int, t
 				if d != 0 {
 					// entering a room adds 1 move
 					node := Node{pos, origin.cost + d + 1, dir.eng().opposite(), &origin}
-					queue = append(queue, node)
 
 					// check if the current room is a side
 					edge, dirs := isEdge(template, pos)
 					if edge {
-						destRoom := roomsGridCosts[template.get(node.pos)]
+						label := template.get(node.pos)
+						destRoom := roomsGridCosts[label]
 						for _, d := range dirs {
 							exitCost := destRoom[node.startFrom][d]
-							if exitCost > 0 && (costs[fromDir][d] == 0 || node.origin.cost+exitCost < costs[fromDir][d]) {
-								node.cost += exitCost
+							finalCost := node.cost + exitCost
+							if exitCost > 0 && (costs[fromDir][d] == 0 || finalCost < costs[fromDir][d]) {
+								node.cost = finalCost
 								costs[fromDir][d] = node.cost
 							}
 						}
 					}
 
+					queue = append(queue, node)
 				}
 			}
 		}
@@ -252,50 +221,16 @@ type Node struct {
 	origin    *Node
 }
 
-// func djikstra(rooms map[RoomLabel]Room, template Plane) int {
-// 	fmt.Println("template", template)
-//
-// 	least := math.MaxInt
-// 	for y := range template {
-// 		fmt.Printf("Starting at %d,%d\n", 0, y)
-// 		start := Point2D{0, y}
-// 		var fromStart Node
-//
-// 		queue := make([]Node, 0)
-// 		queue = append(queue, Node{start, 0, LEFT, nil})
-//
-// 		for len(queue) > 0 {
-// 			origin := queue[0]
-// 			queue = queue[1:]
-// 			for _, dir := range DIRECTIONS {
-// 				pos := origin.pos.add(Point2D(dir))
-// 				if !template.valid(pos) {
-// 					continue
-// 				}
-// 				room := rooms[RoomLabel(template.get(origin.pos))]
-// 				d := room.move(origin.startFrom, dir.eng())
-// 				if d != 0 {
-// 					// entering a room adds 1 move
-// 					node := Node{pos, origin.cost + d + 1, dir.eng().opposite(), &origin}
-// 					queue = append(queue, node)
-//
-// 					// check if the current room is the right most and can exit to the right
-// 					lastRoom := pos.x == len(template[0])-1
-// 					destRoom := rooms[RoomLabel(template.get(node.pos))]
-// 					exitCost := destRoom.move(node.startFrom, RIGHT)
-// 					if lastRoom && exitCost > 0 && (fromStart.cost == 0 || node.origin.cost+exitCost < fromStart.cost) {
-// 						node.cost += exitCost
-// 						fmt.Println(origin, node)
-// 						fromStart = node
-// 					}
-// 				}
-// 			}
-// 		}
-//
-// 		if fromStart.cost != 0 && fromStart.cost < least {
-// 			least = fromStart.cost
-// 		}
-// 	}
-//
-// 	return least
-// }
+func deepClone(m map[rune]map[Direction]map[Direction]int) map[rune]map[Direction]map[Direction]int {
+	clone := make(map[rune]map[Direction]map[Direction]int, len(m))
+
+	for k1, v1 := range m {
+		clone[k1] = make(map[Direction]map[Direction]int, len(v1))
+		for k2, v2 := range v1 {
+			clone[k1][k2] = make(map[Direction]int, len(v2))
+			maps.Copy(clone[k1][k2], v2)
+		}
+	}
+
+	return clone
+}
